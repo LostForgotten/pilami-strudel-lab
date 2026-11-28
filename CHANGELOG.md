@@ -1,8 +1,8 @@
 ## 0.39.107 — Particles Party adapté à Tempera
 
 - Ajout d’un preset intégré qui reprend la simulation lumineuse et les traînées de Particles Party, avec émission synchronisée sur les notes MIDI Tempera.
-- Placement des émissions selon les cellules reçues et couleur dédiée par émetteur.
-- Réactivité aux CC Grain, Densité, Spray X/Y, Volume, Grain Pan, Grain Shape et Effects Send.
+- Placement des émissions selon les cellules reçues et couleur dédiée par émetteur. Le maintien d’une note entretient le spray ; sa libération laisse les traînées se disperser.
+- Réactivité aux CC Grain Length, Grain Density, Spray X/Y, Volume, Grain Pan, Grain Shape et Effects Send.
 - Conservation du preset Shadertoy original et sélection initiale de la variante Tempera.
 
 ## 0.39.106 — Forçage du renouvellement des scripts Tempera

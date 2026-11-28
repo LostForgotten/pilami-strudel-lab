@@ -17,22 +17,29 @@ function pilami_tempera_feedback_enqueue_assets() {
     $plugin_url = plugin_dir_url($plugin_file);
     wp_enqueue_style(
         'pilami-tempera-feedback',
-        $plugin_url . 'assets/tempera-feedback-0.39.106.css',
+        $plugin_url . 'assets/tempera-feedback-0.39.107.css',
         array(),
-        '0.39.106'
+        '0.39.107'
+    );
+    wp_enqueue_script(
+        'pilami-tempera-particles-party',
+        $plugin_url . 'assets/tempera-particles-party-0.39.107.js',
+        array(),
+        '0.39.107',
+        true
     );
     wp_enqueue_script(
         'pilami-tempera-shader-presets',
         $plugin_url . 'assets/tempera-shader-presets-0.39.106.js',
         array(),
-        '0.39.106',
+        '0.39.107',
         true
     );
     wp_enqueue_script(
         'pilami-tempera-feedback',
-        $plugin_url . 'assets/tempera-feedback-0.39.106.js',
-        array('pilami-tempera-shader-presets'),
-        '0.39.106',
+        $plugin_url . 'assets/tempera-feedback-0.39.107.js',
+        array('pilami-tempera-shader-presets', 'pilami-tempera-particles-party'),
+        '0.39.107',
         true
     );
 }
@@ -117,7 +124,8 @@ function pilami_tempera_feedback_shortcode() {
                     <div class="pt-visual-tools">
                         <label class="pt-preset-label" for="pt-visual-preset">PRESET</label>
                         <select id="pt-visual-preset" data-visual-preset aria-label="Preset visuel">
-                            <option value="particles-party" selected>Particles Party · Shadertoy</option>
+                            <option value="particles-party">Particles Party · Shadertoy</option>
+                            <option value="particles-party-tempera" selected>Particles Party · Tempera</option>
                             <option value="tempera-particles">Particules Tempera</option>
                         </select>
                         <button type="button" class="pt-import-preset" data-import-visual title="Importer un fichier Image.txt, ou sélectionner ensemble Buffer A.txt, Common.txt et Image.txt">Importer .txt</button>

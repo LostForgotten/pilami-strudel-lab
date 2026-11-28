@@ -386,7 +386,7 @@
       lastShaderFrame = now;
     }
     const temperaPartyActive = presetSelect && presetSelect.value === 'particles-party-tempera' && shaderRenderer;
-    for (const item of temperaPartyActive ? [] : held.values()) {
+    for (const item of held.values()) {
       const density = normalizedParameter(item.source.emitter, 'grainDensity');
       const interval = 115 - density * 90;
       if (now - item.lastSpawn > interval) {
@@ -425,7 +425,7 @@
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     ctx.globalCompositeOperation = 'source-over';
-    const visibleCount = temperaPartyActive ? shaderRenderer.particleCount : particles.length;
+    const visibleCount = temperaPartyActive ? Math.round(shaderRenderer.particleCount) : particles.length;
     countLabel.textContent = visibleCount + (visibleCount === 1 ? ' particule' : ' particules');
     raf = requestAnimationFrame(draw);
   }

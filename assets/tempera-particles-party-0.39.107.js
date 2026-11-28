@@ -87,7 +87,7 @@
     int e=int(clamp(floor(owner+.5),0.0,3.0));
     int e=int(clamp(floor(owner+.5),0.0,3.0));
     float grain=controls[e].w;
-    float radius=.0035+grain*.015+controls[e].z*.003;
+    float radius=.0035+grain*.015+extraControls[e].z*.003;
     float shade=1.0-smoothstep(0.0,radius,nearest);
     float fade=.015+(1.0-grain)*.055;
     result=vec4(max(previousPixel.r-fade*delta*60.0,shade),mat,owner,1.0);
@@ -146,7 +146,7 @@
           const fb=gl.createFramebuffer();textures.push(texture);framebuffers.push(fb);
         }
         buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-        let width=0,height=0,read=0,frame=0,time=0,cursor=0;
+        let width=0,height=0,read=0,frame=0,time=0,cursor=0,triggeredCount=0;
         const events=[];
         function location(p,name){return gl.getUniformLocation(p,name);}
         function resize(){
@@ -156,22 +156,22 @@
           gl.bindFramebuffer(gl.FRAMEBUFFER,null);read=0;frame=0;
         }
         function draw(p){gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.drawArrays(gl.TRIANGLES,0,3);}
-        function trigger(source,count){if(disposed||!source)return;events.push({source,count:Math.max(3,Math.min(32,Math.round(count||10)))});if(events.length>32)events.shift();}
+        function trigger(source,count){if(disposed||!source)return;const amount=Math.max(3,Math.min(18,Math.round(count||10)));events.push({source,count:amount});triggeredCount=Math.min(72,triggeredCount+amount);if(events.length>32)events.shift();}
         function render(t,controlState){
           if(disposed)return;resize();
-          const delta=frame?Math.min(.05,Math.max(.001,(t-time)||.033)):.033;time=t;
+          const delta=frame?Math.min(.05,Math.max(.001,(t-time)||.033)):.033;time=t;triggeredCount=Math.max(0,triggeredCount-delta*12);
           const aspect=width/height;const current=(controlState&&controlState.emitters)||[];
           const sourceData=new Float32Array(16),controlData=new Float32Array(16),extraData=new Float32Array(16);
           for(let e=0;e<4;e++){const item=current[e]||{};sourceData.set([((item.x??.5)*2-1)*aspect,1-(item.y??.5)*2,item.active?1:0,0],e*4);controlData.set([item.density??.5,item.sprayX??.5,item.sprayY??.5,item.grainLength??.5],e*4);extraData.set([item.volume??.8,item.pan??.5,item.shape??.5,item.effectsSend??.5],e*4);}
-          const event=events.shift();let burstN=0;const burstMeta=new Float32Array(16),burstParams=new Float32Array(16);
-          if(event){const src=event.source;const count=Math.min(event.count,72);if(cursor+count>72)cursor=0;const e=src.emitter|0;const item=current[e]||{};burstMeta.set([e,cursor,count,Math.max(1,src.velocity||90)/127],0);burstParams.set([item.density??.5,item.sprayX??.5,item.sprayY??.5,item.grainLength??src.grainLength??.5],0);burstN=1;cursor+=count;}
+          const burstMeta=new Float32Array(16),burstParams=new Float32Array(16),pending=events.splice(0,4);let burstN=0;
+          pending.forEach((event,index)=>{const src=event.source;const count=event.count;if(cursor+count>72)cursor=0;const e=src.emitter|0;const item=current[e]||{};burstMeta.set([e,cursor,count,Math.max(1,src.velocity||90)/127],index*4);burstParams.set([item.density??.5,item.sprayX??.5,item.sprayY??.5,item.grainLength??src.grainLength??.5],index*4);burstN++;cursor+=count;});
           const particleCount=72;
           gl.viewport(0,0,width,height);const next=1-read;gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffers[next]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[read]);
           gl.useProgram(sim);gl.uniform1i(location(sim,'previous'),0);gl.uniform2f(location(sim,'resolution'),width,height);gl.uniform4fv(location(sim,'sources[0]'),sourceData);gl.uniform4fv(location(sim,'controls[0]'),controlData);gl.uniform4fv(location(sim,'extraControls[0]'),extraData);gl.uniform4fv(location(sim,'burstMeta[0]'),burstMeta);gl.uniform4fv(location(sim,'burstParams[0]'),burstParams);gl.uniform1i(location(sim,'burstCount'),burstN);gl.uniform1i(location(sim,'frameNumber'),frame);gl.uniform1i(location(sim,'particleCount'),particleCount);gl.uniform1f(location(sim,'clock'),t);gl.uniform1f(location(sim,'delta'),delta);draw(sim);read=next;frame++;
           gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[read]);gl.useProgram(display);gl.uniform1i(location(display,'state'),0);gl.uniform2f(location(display,'resolution'),width,height);gl.uniform4fv(location(display,'controls[0]'),controlData);gl.uniform4fv(location(display,'extraControls[0]'),extraData);gl.uniform1f(location(display,'clock'),t);draw(display);
         }
         function dispose(){if(disposed)return;disposed=true;textures.forEach(x=>gl.deleteTexture(x));framebuffers.forEach(x=>gl.deleteFramebuffer(x));programs.forEach(x=>gl.deleteProgram(x));if(buffer)gl.deleteBuffer(buffer);gl.getExtension('WEBGL_lose_context')?.loseContext();}
-        return {render,trigger,dispose,particleCount:72};
+        return {render,trigger,dispose,get particleCount(){return Math.round(triggeredCount);}};
       } catch(error) {
         if(gl){programs.forEach(x=>gl.deleteProgram(x));textures.forEach(x=>gl.deleteTexture(x));framebuffers.forEach(x=>gl.deleteFramebuffer(x));if(buffer)gl.deleteBuffer(buffer);}
         onError(error&&error.message?error.message:'Le preset Particles Party n’a pas pu démarrer.');

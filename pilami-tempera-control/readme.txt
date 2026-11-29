@@ -22,6 +22,7 @@ Interface autonome pour le feedback visuel de Tempera.
 * Quatre émetteurs avec une couleur dédiée.
 * Feedback particulaire et preset Particles Party · Tempera.
 * Import local de shaders Shadertoy au format .txt.
+* MIDI Learn des uniformes float, int et bool déclarés dans le shader, avec plage réglable et sauvegarde locale par preset.
 * Plein écran, indicateur de session WordPress et contrôle MIDI.
 
 Les presets importés sont conservés dans le navigateur utilisé pour l’import.

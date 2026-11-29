@@ -17,27 +17,27 @@ function pilami_tempera_control_enqueue_assets() {
     $plugin_url = plugin_dir_url($plugin_file);
     wp_enqueue_style(
         'pilami-tempera-feedback',
-        $plugin_url . 'assets/tempera-feedback.css',
+        $plugin_url . 'assets/tempera-feedback-0.1.0.css',
         array(),
         '0.1.0'
     );
     wp_enqueue_script(
         'pilami-tempera-particles-party',
-        $plugin_url . 'assets/tempera-particles-party.js',
+        $plugin_url . 'assets/tempera-particles-party-0.1.0.js',
         array(),
         '0.1.0',
         true
     );
     wp_enqueue_script(
         'pilami-tempera-shader-presets',
-        $plugin_url . 'assets/tempera-shader-presets.js',
+        $plugin_url . 'assets/tempera-shader-presets-0.1.0.js',
         array(),
         '0.1.0',
         true
     );
     wp_enqueue_script(
         'pilami-tempera-feedback',
-        $plugin_url . 'assets/tempera-feedback.js',
+        $plugin_url . 'assets/tempera-feedback-0.1.0.js',
         array('pilami-tempera-shader-presets', 'pilami-tempera-particles-party'),
         '0.1.0',
         true
@@ -133,6 +133,10 @@ function pilami_tempera_control_shortcode() {
                         <span data-particle-count>0 particule</span>
                     </div>
                 </div>
+                <details class="pt-uniform-panel" data-shader-controls hidden>
+                    <summary>Paramètres du shader · MIDI Learn</summary>
+                    <div class="pt-uniform-list" data-shader-control-list></div>
+                </details>
                 <canvas class="pt-shader-canvas" data-shader-canvas aria-hidden="true"></canvas>
                 <canvas class="pt-canvas" data-particle-canvas></canvas>
                 <div class="pt-shader-error" data-shader-error role="status" hidden></div>
